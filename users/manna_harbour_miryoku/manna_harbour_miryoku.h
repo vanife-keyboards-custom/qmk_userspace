@@ -49,3 +49,14 @@ MIRYOKU_LAYER_LIST
   #define U_CUT S(KC_DEL)
   #define U_UND KC_UNDO
 #endif
+
+// vanos: Undo/Redo as Ctrl shortcuts (switch VANOS_UNDO_REDO_CTRL in vanos.h, so the stock
+// reference keymap stays upstream). Miryoku's default sends the HID Undo/Again keys; XKB maps
+// them to the Undo/Redo keysyms, which most Linux apps ignore. Cut/Copy/Paste keep Miryoku's
+// Shift/Ctrl + Del/Ins, which also work in terminals.
+#if defined(VANOS_UNDO_REDO_CTRL) && !defined(MIRYOKU_CLIPBOARD_FUN) && !defined(MIRYOKU_CLIPBOARD_MAC) && !defined(MIRYOKU_CLIPBOARD_WIN)
+  #undef U_UND
+  #undef U_RDO
+  #define U_UND C(KC_Z)
+  #define U_RDO C(S(KC_Z))
+#endif
