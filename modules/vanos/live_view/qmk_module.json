@@ -1,0 +1,8 @@
+{
+    "module_name": "vanos live view",
+    "maintainer": "vanife",
+    "license": "GPL-2.0-or-later",
+    "features": {
+        "raw_hid": true
+    }
+}
