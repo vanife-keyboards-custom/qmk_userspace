@@ -4,5 +4,15 @@
     "license": "GPL-2.0-or-later",
     "features": {
         "raw_hid": true
-    }
+    },
+    "keycodes": [
+        {
+            "key": "COMMUNITY_MODULE_LIVE_VIEW_TOGGLE",
+            "aliases": ["LV_TOGG"]
+        },
+        {
+            "key": "COMMUNITY_MODULE_LIVE_VIEW_MODE",
+            "aliases": ["LV_MODE"]
+        }
+    ]
 }

@@ -14,6 +14,9 @@
 //                   [7] flags (bit0 Caps Word, bit1 one-shot layer active)
 //                   [8] w, then default_layer_state and layer_state (LE, w bytes each)
 //                   [20] user flags: live_view_user_flags() (keymap-defined; vanos: bit0 one-shot Shift on)
+//                 F4 a         action for the viewer app, from the keycodes LV_TOGG (a = 1: show/hide
+//                              the viewer) and LV_MODE (a = 2: overlay ⇄ full window). Optional: put
+//                              them on a key in the keymap; nothing happens while no viewer listens.
 // The state packet is sent on subscribe, on every keepalive (once a second from the viewer)
 // and whenever any field changes (polled each scan, at most every LIVE_VIEW_MIN_INTERVAL_MS). A held home-row mod-tap therefore shows as
 // "key down, mod not yet active" until QMK decides it is a hold.
@@ -34,7 +37,7 @@ ASSERT_COMMUNITY_MODULES_MIN_API_VERSION(1, 1, 0);
 #    define LIVE_VIEW_MIN_INTERVAL_MS 5
 #endif
 
-enum { LV_SUBSCRIBE = 0xC0, LV_ON = 0xA1, LV_OFF = 0xA0, LV_LAYER = 0xFF, LV_KEY = 0xF1, LV_STATE = 0xF3, LV_VERSION = 1 };
+enum { LV_SUBSCRIBE = 0xC0, LV_ON = 0xA1, LV_OFF = 0xA0, LV_LAYER = 0xFF, LV_KEY = 0xF1, LV_STATE = 0xF3, LV_ACTION = 0xF4, LV_VERSION = 1 };
 
 static bool     subscribed = false;
 static uint32_t last_ping  = 0;
@@ -124,10 +127,16 @@ layer_state_t layer_state_set_live_view(layer_state_t state) {
 }
 
 bool process_record_live_view(uint16_t keycode, keyrecord_t *record) {
-    (void)keycode;
     if (active()) {
         uint8_t d[RAW_EPSIZE] = {LV_KEY, record->event.key.row, record->event.key.col, record->event.pressed ? 1 : 0};
         raw_hid_send(d, RAW_EPSIZE);
+    }
+    if (keycode == COMMUNITY_MODULE_LIVE_VIEW_TOGGLE || keycode == COMMUNITY_MODULE_LIVE_VIEW_MODE) {
+        if (record->event.pressed && active()) {
+            uint8_t d[RAW_EPSIZE] = {LV_ACTION, keycode == COMMUNITY_MODULE_LIVE_VIEW_TOGGLE ? 1 : 2};
+            raw_hid_send(d, RAW_EPSIZE);
+        }
+        return false;
     }
     return true;
 }
