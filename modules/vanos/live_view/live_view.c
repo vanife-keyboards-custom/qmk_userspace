@@ -14,8 +14,8 @@
 //                   [7] flags (bit0 Caps Word, bit1 one-shot layer active)
 //                   [8] w, then default_layer_state and layer_state (LE, w bytes each)
 //                   [20] user flags: live_view_user_flags() (keymap-defined; vanos: bit0 one-shot Shift on)
-// The state packet is sent on subscribe and whenever any field changes (polled each scan,
-// at most every LIVE_VIEW_MIN_INTERVAL_MS). A held home-row mod-tap therefore shows as
+// The state packet is sent on subscribe, on every keepalive (once a second from the viewer)
+// and whenever any field changes (polled each scan, at most every LIVE_VIEW_MIN_INTERVAL_MS). A held home-row mod-tap therefore shows as
 // "key down, mod not yet active" until QMK decides it is a hold.
 
 #include QMK_KEYBOARD_H
@@ -40,6 +40,10 @@ static bool     subscribed = false;
 static uint32_t last_ping  = 0;
 static uint8_t  last_state[RAW_EPSIZE];
 static uint16_t last_sent  = 0;
+// Packets are never sent from inside the raw-HID receive handler: there, on the Cheapino
+// (RP2040, QMK 0.34), they did not reach the host (seen 2026-11-26 with this module and
+// KeyPeek's alike), while VIA's own reply did. The handler only flags; the main loop sends.
+static bool pending_layer = false, pending_state = false;
 
 // Keymap-defined state worth showing (settings toggles etc.); 0 unless overridden.
 __attribute__((weak)) uint8_t live_view_user_flags(void) {
@@ -95,10 +99,8 @@ bool live_view_handle_command(uint8_t *data, uint8_t length) {
     bool was  = active();
     subscribed = want;
     last_ping  = timer_read32();
-    if (want && !was) {
-        send_layer(layer_state);
-        send_state(true);
-    }
+    if (want && !was) pending_layer = true;  // KeyPeek-style layer packet on a new subscription
+    if (want) pending_state = true;          // every keepalive: one state packet, so a lost one heals within 1 s
     return true;
 }
 
@@ -131,5 +133,15 @@ bool process_record_live_view(uint16_t keycode, keyrecord_t *record) {
 }
 
 void housekeeping_task_live_view(void) {
-    if (active()) send_state(false);
+    if (!active()) return;
+    if (pending_layer) {
+        pending_layer = false;
+        send_layer(layer_state);
+    }
+    if (pending_state) {
+        pending_state = false;
+        send_state(true);
+        return;
+    }
+    send_state(false);
 }
