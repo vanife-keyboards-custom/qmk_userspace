@@ -67,6 +67,11 @@
 // its MEDIA layer. See vanos_brightness.h. Comment out to drop it.
 #define VANOS_BRIGHTNESS_OVERRIDES
 
+// ── Undo/Redo = Ctrl+Z / Ctrl+Shift+Z (decided 2026-11-26) ──────────────────
+// Instead of Miryoku's HID Undo/Again keys, which Linux apps mostly ignore (XKB Undo/Redo
+// keysyms). Applied in manna_harbour_miryoku.h. Comment out for the Miryoku default.
+#define VANOS_UNDO_REDO_CTRL
+
 // ── Mouse layer acceleration override (T/G/B → MS_ACL2/MS_ACL1/MS_ACL0) ──────
 // Must define MIRYOKU_LAYER_MOUSE before miryoku_layer_selection.h runs its own
 // `#if !defined(MIRYOKU_LAYER_MOUSE)` selection — see vanos_mouse.h for why this

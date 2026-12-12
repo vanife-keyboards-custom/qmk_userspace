@@ -30,3 +30,10 @@
 // into Multi_key: KC_CAPS never reaches an application as Caps Lock. Re-enable this
 // include the moment Compose moves off Caps Lock. See docs/UNIFIED-LAYOUT.md §2.
 //#include "vanos_caps_lock.h"    // Shift + CapsWord key -> Caps Lock (upstream override is dead)
+
+// On-screen viewer (modules/vanos/live_view): report the saved one-shot Shift switch
+// (VANOS_OSSFT_TOGG, kept in EEPROM) so the viewer shows whether the Del•Fun thumb tap
+// is one-shot Shift or plain Del.
+uint8_t live_view_user_flags(void) {
+    return vanos_oneshot_shift_enabled() ? 1 : 0;
+}
